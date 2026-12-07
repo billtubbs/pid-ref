@@ -2,7 +2,14 @@
 
 This note compares the Python implementation in this repository, which
 follows the reference algorithm of Sundström et al. (2024) [[1]](#reference),
-with other publicly available Python PID implementations.
+with other publicly available Python PID implementations. For C++ (Arduino)
+implementations, see [cpp/COMPARISON.md](../cpp/COMPARISON.md).
+
+These comparisons were made by Claude Opus 5.5 (an AI model by Anthropic),
+working with the repository owner, on 7 December 2026, by reviewing each
+implementation's source code and running it on inputs from this
+repository's conformance tests. They describe the versions stated in each
+section.
 
 ## copybit/PID.code
 

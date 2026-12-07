@@ -17,6 +17,7 @@ the behaviour with NaN inputs and the conformance tests, see the
 - `measurement_filter.h` / `measurement_filter.cpp` - `MeasurementFilter` class
 - `anti_windup.h` / `anti_windup.cpp` - Anti-windup logic (`anti_windup`, `WindupMode`)
 - `zoh_pid.h` / `zoh_pid.cpp` - Zero-order hold discretization (`zoh_Fy`)
+- `COMPARISON.md` - Comparison with other C++ PID implementations
 
 ## Installation
 
@@ -105,6 +106,12 @@ double operator()(              // Returns the control signal u
 
 void reset();                   // Reset all states to zero
 ```
+
+## Comparison with Other Implementations
+
+See [COMPARISON.md](COMPARISON.md) for how this implementation compares
+with other C++ PID implementations, including the widely used Arduino PID
+Library.
 
 ## Running the Tests
 
