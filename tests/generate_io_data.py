@@ -197,9 +197,8 @@ def get_input_values(spec, length, base_path):
         # Constant boolean
         return [spec] * length
     elif isinstance(spec, str):
-        # Filename - clean up double .csv if present
-        filename = spec.replace(".csv.csv", ".csv")
-        filepath = base_path / filename
+        # Filename
+        filepath = base_path / spec
         return load_signal_csv(filepath)
     else:
         raise ValueError(f"Invalid input specification: {spec}")
