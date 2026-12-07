@@ -20,7 +20,7 @@ TEST_TARGET = test_cpp_pid
 CPP_PID_OBJECTS = $(CPP_PID_SOURCES:.cpp=.o)
 TEST_OBJECTS = $(TEST_SOURCES:.cpp=.o)
 
-.PHONY: all clean test help
+.PHONY: all clean test test-verbose check-portable help
 
 all: $(TEST_TARGET)
 
@@ -36,6 +36,15 @@ test: $(TEST_TARGET)
 test-verbose: $(TEST_TARGET)
 	./$(TEST_TARGET) -s
 
+# Check the C++ sources compile without the C++ standard library
+# (as on 8-bit AVR Arduino boards); only C headers like <math.h>
+check-portable:
+	@for f in $(CPP_PID_SOURCES); do \
+		$(CXX) -std=c++11 -nostdinc++ -Wall -Wextra -pedantic -I$(CPP_PID_DIR) \
+			-fsyntax-only $$f || exit 1; \
+	done
+	@echo "OK: C++ sources compile without the C++ standard library"
+
 clean:
 	rm -f $(CPP_PID_OBJECTS) $(TEST_OBJECTS) $(TEST_TARGET)
 
@@ -46,6 +55,7 @@ help:
 	@echo "  make          - Build test executable"
 	@echo "  make test     - Build and run tests"
 	@echo "  make test-verbose - Run tests with detailed output"
+	@echo "  make check-portable - Check sources compile without the C++ standard library"
 	@echo "  make clean    - Remove build artifacts"
 	@echo ""
 	@echo "Prerequisites:"

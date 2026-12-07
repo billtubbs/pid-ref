@@ -1,6 +1,6 @@
 ## C++ PID Controller Implementation
 
-C++ implementation of the standard PID controller based on the reference by Sundström et al. (2024) [[1]](#reference). It compiles with standard C++11 compilers, and on Arduino boards whose toolchain includes the C++ standard library (see [Arduino Compatibility](#arduino-compatibility)).
+C++ implementation of the standard PID controller based on the reference by Sundström et al. (2024) [[1]](#reference). It is written in portable C++11, so it can be used both on desktop and server systems and on embedded targets such as microcontrollers (see [Portability](#portability)).
 
 ### Features
 
@@ -52,24 +52,34 @@ g++ -std=c++11 -o pid_test \
 ### Dependencies
 
 - C++11 or later
-- The C++ standard library headers `<cmath>`, `<algorithm>` and `<limits>`
-  (for `std::max`, `std::min` and `std::numeric_limits`)
+- The C standard math library header `<math.h>` (for `exp`, `INFINITY`
+  and `NAN`)
 - No external dependencies
 
-### Arduino Compatibility
+### Portability
 
-The code uses the C++ standard library, which not all Arduino toolchains
-provide. It has not yet been compiled or tested on any Arduino board.
+The code uses only the C++11 core language and `<math.h>`. It does not
+use the C++ standard library (STL), dynamic memory allocation, exceptions
+or global state. This makes it usable on toolchains without a full C++
+standard library, such as those for some microcontrollers.
 
-- **Should compile** on 32-bit boards whose toolchains include the C++
-  standard library, such as ESP32 and ARM-based boards. To use it, copy
-  all the `.h` and `.cpp` files into your sketch folder.
-- **Will not compile** on classic 8-bit AVR boards (Arduino Uno R3, Nano,
-  Mega), because the AVR toolchain does not include the C++ standard
-  library headers used here.
-- On AVR boards, `double` is 32 bits (the same as `float`), so results
-  would differ from the test data at about the 1e-7 level even if the code
-  compiled.
+Where the standard library would normally be used, the code uses
+equivalent expressions. For example, saturation is written as plain
+comparisons that behave exactly like `std::max(std::min(u, umax), umin)`,
+including passing a NaN through.
+
+To check that the sources still compile without the C++ standard
+library, run from the `tests` directory:
+
+```bash
+make check-portable
+```
+
+**Microcontrollers:** to use the code in an Arduino sketch or a similar
+embedded project, copy the `.h` and `.cpp` files into the project folder.
+On 8-bit AVR boards (e.g. Arduino Uno R3), `double` is only 32 bits (the
+same as `float`), so results differ from the test data at about the 1e-7
+level. The code has not yet been tested on microcontroller hardware.
 
 ### API Reference
 

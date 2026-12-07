@@ -12,7 +12,7 @@
 
 #include "anti_windup.h"
 #include "measurement_filter.h"
-#include <limits>
+#include <math.h>
 
 /**
  * @brief PID controller using incremental (velocity) form
@@ -41,8 +41,8 @@ public:
         double ki,
         double kd,
         double TfTs = 10.0,
-        double umin = -std::numeric_limits<double>::infinity(),
-        double umax = std::numeric_limits<double>::infinity(),
+        double umin = -INFINITY,
+        double umax = INFINITY,
         double u0 = 0.0,
         double b = 1.0);
 

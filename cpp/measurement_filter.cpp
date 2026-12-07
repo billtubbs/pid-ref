@@ -15,7 +15,7 @@ MeasurementFilter::MeasurementFilter(double TfTs)
       b2_(0.0),
       yf_(0.0),
       dyf_(0.0),
-      Tx_old_(std::numeric_limits<double>::quiet_NaN()),
+      Tx_old_(NAN),
       initialized_(false) {}
 
 FilterOutput MeasurementFilter::operator()(double y, double Tx) {
@@ -46,6 +46,6 @@ FilterOutput MeasurementFilter::operator()(double y, double Tx) {
 void MeasurementFilter::reset() {
     yf_ = 0.0;
     dyf_ = 0.0;
-    Tx_old_ = std::numeric_limits<double>::quiet_NaN();
+    Tx_old_ = NAN;
     initialized_ = false;
 }

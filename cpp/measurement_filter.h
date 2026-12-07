@@ -11,7 +11,7 @@
 #define MEASUREMENT_FILTER_H
 
 #include "zoh_pid.h"
-#include <limits>
+#include <math.h>
 
 /**
  * @brief Measurement filter output structure

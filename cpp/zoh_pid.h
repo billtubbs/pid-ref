@@ -10,7 +10,7 @@
 #ifndef ZOH_PID_H
 #define ZOH_PID_H
 
-#include <cmath>
+#include <math.h>
 
 /**
  * @brief Filter parameters structure

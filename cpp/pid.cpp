@@ -4,7 +4,6 @@
  */
 
 #include "pid.h"
-#include <algorithm>
 
 PIDController::PIDController(
     double kp,
@@ -79,8 +78,10 @@ double PIDController::operator()(
         u = uman;
     }
 
-    // Saturate control signal
-    u = std::max(std::min(u, umax_), umin_);
+    // Saturate control signal: same as std::max(std::min(u, umax_), umin_),
+    // so a NaN passes through
+    u = (umax_ < u) ? umax_ : u;
+    u = (u < umin_) ? umin_ : u;
 
     // Update old signal states
     u_old_ = u;

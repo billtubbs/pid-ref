@@ -203,6 +203,13 @@ Or with verbose output:
 make test-verbose
 ```
 
+To check that the C++ sources still compile without the C++ standard
+library (see [Portability](../cpp/README.md#portability)):
+
+```bash
+make check-portable
+```
+
 ## Julia Tests
 
 From the repository root:
