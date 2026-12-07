@@ -80,7 +80,6 @@ To run the tests, also install the development dependencies and run
 pytest from the repository root:
 
 ```bash
-cd pid-ref
 pip install -r python_pid/requirements-dev.txt
 pytest tests
 ```
