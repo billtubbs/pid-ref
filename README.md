@@ -76,6 +76,15 @@ Or, if you have cloned this repository locally:
 pip install -e pid-ref/python_pid
 ```
 
+To run the tests, also install the development dependencies and run
+pytest from the repository root:
+
+```bash
+cd pid-ref
+pip install -r python_pid/requirements-dev.txt
+pytest tests
+```
+
 ## Python Implementation Usage Example
 
 This example demonstrates how to initialize a PI controller and set up
@@ -169,6 +178,21 @@ See [[1]](#reference) for details.
 | `y` | `PID`, `Fy` | Measurement signal | 3.4 |
 | `yf` | `Fy`, `PID` | Filtered measurement signal | 3.4 |
 | `yf1` | `Fy` | Help variable in the filter update function | 3.4 |
+
+## Other Language Implementations
+
+The Python implementation is the main focus of this repository. However,
+there are also C++ and Julia implementations of the same algorithm, with the
+same structure as the Python one and they are tested against the same I/O data
+in [tests](tests), so all three give the same outputs.
+
+- **C++** ([cpp_pid](cpp_pid)): Standard C++11 with no external
+  dependencies, compatible with Arduino. See the
+  [C++ README](cpp_pid/README.md) for usage and
+  [tests/CPP_SETUP.md](tests/CPP_SETUP.md) for running the tests.
+- **Julia** ([julia_pid](julia_pid)): A Julia package, `PIDRef`. See the
+  [Julia README](julia_pid/README.md) for usage and for running the
+  tests.
 
 ## Reference
 
