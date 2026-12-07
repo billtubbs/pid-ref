@@ -1,1 +1,2 @@
-numpy>=1.20.0
+# No runtime dependencies: the package uses only the Python standard
+# library. See requirements-dev.txt for the test and development tools.

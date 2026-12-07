@@ -1,24 +1,33 @@
 # PID Controller Tests
 
-This directory contains unit tests for the PID controller implementation.
+This directory contains the tests for the Python, C++ and Julia
+implementations of the PID controller. All three are tested against the
+same input-output data, so they must produce the same outputs.
 
 ## File Structure
 
-```
+```text
 tests/
-├── test_cases.yaml        # Test case definitions
-├── test_python_pid.py     # Parametrized pytest tests
-├── generate_io_data.py    # Script to generate test data
-├── step.csv               # Base signal: step sequence
-├── random_1.csv           # Base signal: random sequence (seed=42)
-├── random_2.csv           # Base signal: random sequence (seed=43)
-├── true_to_false.csv      # Base signal: boolean switching
-├── false_to_true.csv      # Base signal: boolean switching
-└── data/                  # I/O data files for tests
-    ├── P_step.csv
-    ├── PI_step.csv
-    ├── PID_step.csv
-    └── ...
+├── test_cases.yaml              # Test case definitions (shared)
+├── generate_io_data.py          # Script to generate the test data
+├── data/                        # Shared test data
+│   ├── step.csv                 # Base signal: step sequence
+│   ├── random_1.csv             # Base signal: random sequence (seed=42)
+│   ├── random_2.csv             # Base signal: random sequence (seed=43)
+│   ├── true_to_false.csv        # Base signal: boolean switching
+│   ├── false_to_true.csv        # Base signal: boolean switching
+│   ├── irregular_time.csv       # Base signal: irregular execution periods
+│   ├── P_step.csv               # I/O data for each test case
+│   ├── PI_step.csv
+│   └── ...
+├── test_python_pid.py           # Python: I/O data tests (pytest)
+├── test_python_pid_control.py   # Python: closed-loop tests (pytest)
+├── simulator.py                 # Python: plant simulators for closed-loop tests
+├── test_cpp_pid.cpp             # C++: I/O data tests (Catch2)
+├── Makefile                     # C++: build and run the tests
+├── CPP_SETUP.md                 # C++: setup and debugging guide
+├── setup_cpp_tests.sh / .bat    # C++: setup scripts
+└── test_julia_pid.jl            # Julia: I/O data and unit tests
 ```
 
 ## Test Configuration (test_cases.yaml)
@@ -43,15 +52,16 @@ controllers:
 ### 2. Test Cases
 
 Each test case specifies:
+
 - **controller**: Controller configuration to use
-- **io_data**: Path to I/O data CSV file
+- **io_data**: I/O data CSV file, in `data/`
 - **inputs_spec**: Specification for each input signal
 
 ```yaml
 test_cases:
   P_step:
     controller: P
-    io_data: data/P_step.csv
+    io_data: P_step.csv
     inputs_spec:
       r: step.csv        # Can be constant or filename
       y: random_1.csv
@@ -64,14 +74,16 @@ test_cases:
 ```
 
 Input specifications can be either:
+
 - **Constant values**: `0.0`, `1.0`, `true`, `false`
-- **CSV filenames**: `step.csv`, `random_1.csv`, etc.
+- **CSV filenames** in `data/`: `step.csv`, `random_1.csv`, etc.
 
 ## CSV Data Formats
 
 ### Base Signal Files
 
 Single column with header `value`:
+
 ```csv
 value
 0.0
@@ -84,6 +96,7 @@ value
 ### I/O Data Files
 
 Complete input-output data with all controller inputs and output:
+
 ```csv
 r,y,uff,uman,utrack,Tx,auto,track,u
 0.0,0.497,0.0,0.0,0.0,1.0,true,false,0.003
@@ -93,6 +106,7 @@ r,y,uff,uman,utrack,Tx,auto,track,u
 ```
 
 Columns:
+
 - **r**: Reference (setpoint) signal
 - **y**: Measurement signal
 - **uff**: Feedforward control signal
@@ -103,46 +117,30 @@ Columns:
 - **track**: Tracking mode flag (true/false)
 - **u**: Control signal output (expected value)
 
-## Quick Start
+## How the Tests Work
 
-### 1. Generate Test Data
+The I/O data tests in each language:
 
-Generate base signals and I/O data files for all test cases:
-
-```bash
-python3 tests/generate_io_data.py
-```
-
-This script:
-1. Generates base signal sequences (step.csv, random_1.csv, etc.)
-2. Reads test case definitions from test_cases.yaml
-3. Loads or generates inputs based on inputs_spec
-4. Runs the PID controller with specified inputs
-5. Saves complete I/O data CSV files in tests/data/
-
-### 2. Run Tests
-
-```bash
-# Run all tests
-pytest tests/test_python_pid.py -v
-
-# Run specific test
-pytest tests/test_python_pid.py::test_pid_controller[P_step] -v
-```
-
-## How Tests Work
-
-1. **test_python_pid.py** loads test cases from test_cases.yaml
+1. Load the test cases from test_cases.yaml (C++ has them written into
+   `test_cpp_pid.cpp`)
 2. For each test case:
-   - Loads complete I/O data from the specified CSV file
-   - Creates a controller with the specified configuration
-   - Runs the controller with inputs from the CSV
-   - Verifies outputs match expected values (within tolerance)
+   - Load the complete I/O data from the CSV file
+   - Create a controller with the specified configuration
+   - Run the controller with the inputs from the CSV
+   - Check that the outputs match the expected values (`rtol=1e-10`,
+     `atol=1e-12`)
 
 This approach ensures:
+
 - **Repeatability**: Same inputs always produce same outputs
-- **Cross-language validation**: I/O data can be used by other implementations
+- **Cross-language validation**: All implementations are checked
+  against the same data
+
 - **Comprehensive testing**: All controller inputs are tested
+
+The Python version also has closed-loop tests
+(`test_python_pid_control.py`), which run the controller with simulated
+first-order plants (`simulator.py`) and check the step response.
 
 ## Test Cases
 
@@ -157,6 +155,87 @@ Current test cases include:
 | PID_antiwindup_step | PID_saturated | PID with saturation limits (anti-windup) |
 | PI_switch_manual | PI | Tests auto/manual mode switching |
 | PI_switch_track | PI | Tests tracking mode for bumpless transfer |
+
+## Python Tests
+
+Install the Python package and the development dependencies, from the
+repository root:
+
+```bash
+pip install -e python
+pip install -r python/requirements-dev.txt
+```
+
+Then run the tests. They can be run from any folder:
+
+```bash
+# Run all tests
+pytest tests
+
+# Run specific test
+pytest "tests/test_python_pid.py::test_pid_controller[P_step]" -v
+```
+
+## C++ Tests
+
+### Prerequisites
+
+Download the Catch2 v2.x single-header file into `tests/`:
+
+```bash
+cd tests
+wget https://github.com/catchorg/Catch2/releases/download/v2.13.10/catch.hpp
+```
+
+See [CPP_SETUP.md](CPP_SETUP.md) for more details and for debugging in
+VS Code.
+
+### Running C++ Tests
+
+```bash
+cd tests
+make test
+```
+
+Or with verbose output:
+
+```bash
+make test-verbose
+```
+
+## Julia Tests
+
+From the repository root:
+
+```bash
+julia --project=julia -e 'using Pkg; Pkg.test()'
+```
+
+This runs [test_julia_pid.jl](test_julia_pid.jl) (through
+`julia/test/runtests.jl`), which has the I/O data tests and unit tests
+for each function. The first run installs the test dependency
+([YAML.jl](https://github.com/JuliaData/YAML.jl)).
+
+## Generating the Test Data
+
+The I/O data is generated by the Python implementation:
+
+```bash
+python tests/generate_io_data.py
+```
+
+This script:
+
+1. Generates base signal sequences (step.csv, random_1.csv, etc.)
+2. Reads test case definitions from test_cases.yaml
+3. Loads or generates inputs based on inputs_spec
+4. Runs the Python PID controller with the specified inputs
+5. Saves complete I/O data CSV files in tests/data/
+
+Only regenerate the data when you add or change test cases. The random
+signals come from numpy, whose last digit can differ between machines
+(for example Intel and Apple silicon), so regenerating on a different
+machine can change committed values by about 1e-16.
 
 ## Adding New Test Cases
 
@@ -179,7 +258,7 @@ PI_fast:
 # In test_cases section
 PI_fast_step:
   controller: PI_fast
-  io_data: data/PI_fast_step.csv
+  io_data: PI_fast_step.csv
   inputs_spec:
     r: step.csv
     y: random_1.csv
@@ -194,65 +273,42 @@ PI_fast_step:
 ### 3. Generate data and run tests
 
 ```bash
-python3 tests/generate_io_data.py
-pytest tests/test_python_pid.py -v
+python tests/generate_io_data.py
+pytest tests
 ```
+
+The Python and Julia tests pick up new test cases from test_cases.yaml
+automatically. For C++, add a matching `TEST_CASE` to
+`test_cpp_pid.cpp`.
 
 ## Creating Custom Base Signals
 
-To add new base signal sequences, modify `generate_io_data.py`:
+To add new base signal sequences, modify `generate_base_signals()` in
+`generate_io_data.py`:
 
 ```python
-# In generate_base_signals() function
-def generate_base_signals(base_dir="tests", length=10):
+def generate_base_signals(data_dir, length=10):
     # ... existing signals ...
 
     # Add your custom signal
-    ramp_values = list(range(length))
-    save_signal_csv(base_path / "ramp.csv", ramp_values)
+    ramp_values = [float(i) for i in range(length)]
+    save_signal_csv(data_dir / "ramp.csv", ramp_values)
 ```
 
 Then reference it in test_cases.yaml:
+
 ```yaml
 inputs_spec:
   r: ramp.csv
 ```
 
-## C++ Tests
-
-The same I/O data files are used to test the C++ implementation, enabling cross-language validation.
-
-### Prerequisites
-
-1. Download Catch2 v2.x single-header file:
-```bash
-cd tests
-wget https://github.com/catchorg/Catch2/releases/download/v2.13.10/catch.hpp
-```
-
-2. Generate I/O data (if not already done):
-```bash
-python3 tests/generate_io_data.py
-```
-
-### Running C++ Tests
-
-```bash
-cd tests
-make test
-```
-
-Or with verbose output:
-```bash
-make test-verbose
-```
-
-The C++ tests (`test_cpp_pid.cpp`) use the same CSV files as the Python tests, ensuring both implementations produce identical results.
-
 ## Reusability
 
 The modular structure enables:
-- **Cross-language validation**: CSV files can be used by MATLAB, Julia, C++, etc.
+
+- **Cross-language validation**: The CSV files can be used to test
+  implementations in any language (e.g. MATLAB)
+
 - **Implementation testing**: Verify any PID implementation with same data
 - **Benchmarking**: Compare performance across implementations
 - **Version control**: Track controller configs and expected outputs
