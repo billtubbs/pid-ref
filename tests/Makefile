@@ -6,7 +6,7 @@ CXXFLAGS = -std=c++11 -Wall -Wextra -I. -I..
 LDFLAGS = -lm
 
 # Source files
-CPP_PID_DIR = ../cpp_pid
+CPP_PID_DIR = ../cpp
 CPP_PID_SOURCES = \
 	$(CPP_PID_DIR)/zoh_pid.cpp \
 	$(CPP_PID_DIR)/anti_windup.cpp \

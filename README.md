@@ -67,22 +67,25 @@ Runtime execution loop. This file demonstrates how to integrate the PID controll
 To install the Python implementation:
 
 ```bash
-pip install git+https://github.com/billtubbs/pid-ref.git
+pip install "git+https://github.com/billtubbs/pid-ref.git#subdirectory=python"
 ```
 
-Or, if you have cloned this repository locally:
+Or, if you have cloned this repository locally, from the repository
+root:
 
 ```bash
-pip install -e .
+pip install -e python
 ```
 
-To run the tests, also install the development dependencies and run
-pytest from the repository root:
+To run the tests, also install the development dependencies:
 
 ```bash
-pip install -r python_pid/requirements-dev.txt
+pip install -r python/requirements-dev.txt
 pytest tests
 ```
+
+The tests can be run from any folder, for example `pytest` from inside
+`python`.
 
 ## Python Implementation Usage Example
 
@@ -185,12 +188,12 @@ there are also C++ and Julia implementations of the same algorithm, with the
 same structure as the Python one and they are tested against the same I/O data
 in [tests](tests), so all three give the same outputs.
 
-- **C++** ([cpp_pid](cpp_pid)): Standard C++11 with no external
+- **C++** ([cpp](cpp)): Standard C++11 with no external
   dependencies, compatible with Arduino. See the
-  [C++ README](cpp_pid/README.md) for usage and
+  [C++ README](cpp/README.md) for usage and
   [tests/CPP_SETUP.md](tests/CPP_SETUP.md) for running the tests.
-- **Julia** ([julia_pid](julia_pid)): A Julia package, `PIDRef`. See the
-  [Julia README](julia_pid/README.md) for usage and for running the
+- **Julia** ([julia](julia)): A Julia package, `PIDRef`. See the
+  [Julia README](julia/README.md) for usage and for running the
   tests.
 
 ## Reference

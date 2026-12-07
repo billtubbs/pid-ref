@@ -174,7 +174,7 @@ Check IntelliSense configuration:
 1. Open Command Palette (`Cmd+Shift+P`)
 2. Type "C/C++: Edit Configurations (UI)"
 3. Verify include paths contain:
-   - `${workspaceFolder}/cpp_pid`
+   - `${workspaceFolder}/cpp`
    - `${workspaceFolder}/tests`
 
 ### Tests fail with "file not found"
@@ -211,4 +211,4 @@ To run only specific test cases, use Catch2 tags:
 - Modify test cases in `test_cpp_pid.cpp`
 - Add new controller configurations
 - Create custom I/O data files
-- Implement additional features in `cpp_pid/`
+- Implement additional features in `cpp/`

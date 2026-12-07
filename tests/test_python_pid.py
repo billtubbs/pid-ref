@@ -18,10 +18,14 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from python_pid import PIDController
 
+# Locate test files relative to this file, so tests run from any folder
+TESTS_DIR = Path(__file__).parent
+DATA_DIR = TESTS_DIR / "data"
+
 
 def load_test_cases():
     """Load test cases from YAML file."""
-    yaml_file = Path(__file__).parent / "test_cases.yaml"
+    yaml_file = TESTS_DIR / "test_cases.yaml"
     with open(yaml_file, "r", encoding="utf-8") as f:
         config = yaml.safe_load(f)
 
@@ -84,16 +88,14 @@ TEST_CASES = load_test_cases()
 
 
 @pytest.mark.parametrize("test_case", TEST_CASES, ids=lambda x: x["name"])
-def test_pid_controller(test_case, tests_dir="tests", data_dir="data"):
+def test_pid_controller(test_case):
     """Test PID controller with comprehensive input-output data.
 
     Loads complete I/O data from CSV (r, y, uff, uman, utrack, Tx,
     auto, track, u) and verifies controller produces expected outputs.
     """
-    tests_dir = Path(tests_dir)
-
     # Create CSV file path
-    csv_filepath = tests_dir / data_dir / test_case["io_data"]
+    csv_filepath = DATA_DIR / test_case["io_data"]
 
     # Load complete I/O data
     data = load_io_data(csv_filepath)

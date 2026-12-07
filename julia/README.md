@@ -1,6 +1,6 @@
 ## Julia PID Controller Implementation
 
-Julia implementation of the standard PID controller based on the reference by Sundström et al. (2024)[[1]](#reference). It mirrors the Python implementation in [python_pid](../python_pid) and is tested against the same I/O data.
+Julia implementation of the standard PID controller based on the reference by Sundström et al. (2024)[[1]](#reference). It mirrors the Python implementation in [python](../python) and is tested against the same I/O data.
 
 ### Files
 
@@ -18,7 +18,7 @@ From the repository root:
 
 ```julia
 using Pkg
-Pkg.develop(path="julia_pid")
+Pkg.develop(path="julia")
 ```
 
 ### Usage Example
@@ -65,7 +65,7 @@ rt.stop = true          # Stops the loop
 From the repository root:
 
 ```bash
-julia --project=julia_pid -e 'using Pkg; Pkg.test()'
+julia --project=julia -e 'using Pkg; Pkg.test()'
 ```
 
 ### Reference

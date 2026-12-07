@@ -4,7 +4,7 @@
 # and C++ tests, with test cases loaded from test_cases.yaml.
 #
 # Run from the repository root with:
-#     julia --project=julia_pid -e 'using Pkg; Pkg.test()'
+#     julia --project=julia -e 'using Pkg; Pkg.test()'
 
 using Test
 using YAML

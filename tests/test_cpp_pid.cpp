@@ -12,7 +12,7 @@
 #define CATCH_CONFIG_MAIN
 #include "catch.hpp"
 
-#include "../cpp_pid/pid.h"
+#include "../cpp/pid.h"
 #include <fstream>
 #include <sstream>
 #include <vector>

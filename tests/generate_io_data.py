@@ -301,7 +301,7 @@ def generate_io_data_files(config, data_dir, length=10):
 if __name__ == "__main__":
     # Configuration
     LENGTH = 10  # Number of samples in each sequence
-    tests_dir = Path("tests")
+    tests_dir = Path(__file__).parent
     data_dir = tests_dir / "data"
 
     print("Step 1: Generating base signal sequences...\n")
