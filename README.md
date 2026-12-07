@@ -196,6 +196,53 @@ in [tests](tests), so all three give the same outputs.
   [Julia README](julia/README.md) for usage and for running the
   tests.
 
+## Testing
+
+The [tests](tests) directory contains a set of conformance tests: input
+sequences and the expected control signal outputs of the reference
+algorithm, which any implementation should reproduce.
+
+- [tests/test_cases.yaml](tests/test_cases.yaml) defines the controller
+  configurations (`kp`, `ki`, `kd`, `umin`, `umax`) and the test cases.
+  These cover P, PI and PID control, irregular execution periods (`Tx`),
+  saturation, auto/manual switching and tracking mode.
+- [tests/data](tests/data) holds one CSV file per test case, with one row
+  per time step: the inputs `r`, `y`, `uff`, `uman`, `utrack`, `Tx`,
+  `auto`, `track` and the expected output `u`.
+
+Each implementation runs the controller on each row in turn and checks
+that its output matches `u` within a relative tolerance of 1e-10 and an
+absolute tolerance of 1e-12.
+
+### Running the tests
+
+From the repository root:
+
+| Language | Setup | Run |
+| -------- | ----- | --- |
+| Python | `pip install -e python` and `pip install -r python/requirements-dev.txt` | `pytest tests` |
+| C++ | Download `catch.hpp` into `tests/` (see [tests/CPP_SETUP.md](tests/CPP_SETUP.md)) | `cd tests && make test` |
+| Julia | None (the test dependency installs on the first run) | `julia --project=julia -e 'using Pkg; Pkg.test()'` |
+
+The Python version also has closed-loop tests with simulated plants. See
+the [tests README](tests/README.md) for details, including how to add
+test cases and regenerate the data.
+
+### Testing another implementation
+
+To check an implementation outside this repository, read the CSV files
+in [tests/data](tests/data) and compare its outputs with the `u` column.
+For the outputs to match, the controller must start in the same state as
+these implementations:
+
+- Parameters not in `test_cases.yaml` take their default values:
+  `TfTs = 10`, `u0 = 0`, `b = 1`, and the anti-windup flag `windup` is
+  off (no limit active).
+- All signal states start at zero: `u_old`, `up_old`, `ud_old`, `uff_old`,
+  and the filter states `yf` and `dyf`.
+- The measurement filter is discretized on the first call, using that
+  step's `Tx`.
+
 ## Reference
 
 [1] E. Sundström, T. Hägglund, M. Bauer, J. Eker, K. Soltesz,
