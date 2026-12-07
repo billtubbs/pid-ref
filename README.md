@@ -188,14 +188,41 @@ there are also C++ and Julia implementations of the same algorithm, with the
 same structure as the Python one and they are tested against the same I/O data
 in [tests](tests), so all three give the same outputs.
 
-- **C++** ([cpp](cpp)): Standard C++11 with no external
-  dependencies. It should also compile on 32-bit Arduino boards, but not
-  on classic 8-bit AVR boards such as the Uno R3. See the
+- **C++** ([cpp](cpp)): Portable C++11 with no external dependencies
+  and no use of the C++ standard library, so it can also be used on
+  microcontrollers such as Arduino boards. See the
   [C++ README](cpp/README.md) for usage and
   [tests/CPP_SETUP.md](tests/CPP_SETUP.md) for running the tests.
 - **Julia** ([julia](julia)): A Julia package, `PIDRef`. See the
   [Julia README](julia/README.md) for usage and for running the
   tests.
+
+## NaN Inputs
+
+The reference implementation does not specify what happens when an input
+is NaN (not a number), for example after a sensor fault. All
+implementations in this repository follow the reference pseudo-code as
+written, with standard floating-point arithmetic:
+
+- If an input that the output depends on is NaN, the output in that step
+  is NaN. In automatic mode, these inputs are `r`, `y`, `uff` and `Tx`,
+  plus `utrack` in tracking mode. In manual mode, only `uman`.
+- A NaN input can also corrupt the controller's internal state, even when
+  it doesn't affect that step's output (e.g. a NaN measurement in manual
+  mode enters the filter state). In practice, a single NaN measurement
+  makes all later outputs NaN, even after valid measurements return.
+  Tracking mode does not clear the filter state.
+- After a NaN input, call `reset()` (`reset!` in Julia) before using the
+  controller again. `reset()` restarts the filter from zero, so expect a
+  transient in the P- and D-terms, as at startup.
+
+The behaviour after a NaN input, other than `reset()`, is not part of this
+contract. The controller does not detect or handle faulty inputs itself:
+check inputs before calling the controller, and check its output before
+sending it to an actuator. How to respond to a fault (for example, holding
+the last output or switching to manual mode) is left to the user, as is
+the rest of the runtime environment in the reference (Sundström et al.,
+2024, section 3.8).
 
 ## Testing
 
@@ -225,7 +252,9 @@ From the repository root:
 | C++ | Download `catch.hpp` into `tests/` (see [tests/CPP_SETUP.md](tests/CPP_SETUP.md)) | `cd tests && make test` |
 | Julia | None (the test dependency installs on the first run) | `julia --project=julia -e 'using Pkg; Pkg.test()'` |
 
-The Python version also has closed-loop tests with simulated plants. See
+Each implementation also has unit tests of the [NaN behaviour](#nan-inputs)
+described above. The Python version also has closed-loop tests with
+simulated plants. See
 the [tests README](tests/README.md) for details, including how to add
 test cases and regenerate the data.
 
@@ -243,6 +272,9 @@ these implementations:
   and the filter states `yf` and `dyf`.
 - The measurement filter is discretized on the first call, using that
   step's `Tx`.
+
+The NaN behaviour is not covered by the CSV files. To check it, see the
+NaN tests in [tests/test_python_pid.py](tests/test_python_pid.py).
 
 ## Reference
 

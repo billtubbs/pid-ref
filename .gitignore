@@ -22,3 +22,6 @@ julia/Manifest.toml
 
 # Python packaging
 *.egg-info/
+
+# Local reference papers (copyright)
+publications/

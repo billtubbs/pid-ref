@@ -142,4 +142,69 @@ const CONFIG = YAML.load_file(joinpath(TESTS_DIR, "test_cases.yaml"))
         @test rt.controller.u_old > 0
     end
 
+    # NaN inputs
+    #
+    # The reference implementation does not specify how NaN inputs are
+    # handled. This repository follows the pseudo-code as written: a NaN
+    # in any input that the output depends on gives a NaN output in that
+    # step, the internal state may be corrupted afterwards, and reset!
+    # must be called before the controller is used again.
+    @testset "NaN inputs" begin
+        controllers = Dict(
+            "PID" => () -> PIDController(1.0, 0.5, 0.1; umin=-10.0, umax=10.0),
+            "P" => () -> PIDController(1.0, 0.0, 0.0; umin=-10.0, umax=10.0),
+        )
+        # Inputs the output depends on, with the mode in which each is used
+        nan_inputs = Dict(
+            :r => (;), :y => (;), :uff => (;), :Tx => (;),
+            :utrack => (track=true,), :uman => (auto=false,),
+        )
+        normal_inputs = (r=1.0, y=0.5, uff=0.0, uman=0.0, utrack=0.0, Tx=1.0)
+        run_normal_steps(pid, n=3) = [pid(1.0, 0.1 * k) for k in 0:n-1]
+        call(pid, inputs) = pid(inputs.r, inputs.y;
+                                Base.structdiff(inputs, NamedTuple{(:r, :y)})...)
+
+        @testset "NaN $name gives NaN output ($ctrl)" for
+                ctrl in sort(collect(keys(controllers))),
+                name in sort(collect(keys(nan_inputs)))
+            pid = controllers[ctrl]()
+            run_normal_steps(pid)
+            inputs = merge(normal_inputs, nan_inputs[name],
+                           NamedTuple{(name,)}((NaN,)))
+            @test isnan(call(pid, inputs))
+        end
+
+        @testset "NaN measurement in manual mode" begin
+            # In manual mode the output is uman, so a NaN measurement
+            # doesn't affect it (although it still enters the filter state)
+            pid = controllers["PID"]()
+            run_normal_steps(pid)
+            @test pid(1.0, NaN; uman=2.0, auto=false) == 2.0
+        end
+
+        @testset "Unused NaN tracking signal" begin
+            pid = controllers["PID"]()
+            run_normal_steps(pid)
+            @test !isnan(pid(1.0, 0.5; utrack=NaN, track=false))
+        end
+
+        @testset "NaN measurement persists" begin
+            # Documents the current behaviour, which is not part of the
+            # contract: later outputs are NaN even after valid
+            # measurements return
+            pid = controllers["PID"]()
+            run_normal_steps(pid)
+            pid(1.0, NaN)
+            @test all(isnan, run_normal_steps(pid))
+        end
+
+        @testset "reset! after NaN ($ctrl)" for ctrl in sort(collect(keys(controllers)))
+            pid = controllers[ctrl]()
+            run_normal_steps(pid)
+            pid(1.0, NaN)
+            reset!(pid)
+            @test run_normal_steps(pid) == run_normal_steps(controllers[ctrl]())
+        end
+    end
+
 end

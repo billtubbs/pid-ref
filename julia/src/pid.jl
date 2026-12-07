@@ -129,6 +129,11 @@ end
 Compute the control signal `u` from the reference `r` and measurement
 `y`, and update the controller state. See [`pid_update`](@ref) for the
 keyword arguments.
+
+NaN inputs are not handled: if an input that the output depends on is
+`NaN`, the output is `NaN`, and the internal state may be corrupted. Call
+[`reset!`](@ref) before using the controller again. See the NaN Inputs
+section of the README.
 """
 function (pid::PIDController{T})(r, y; uff=zero(T), uman=zero(T),
                                  utrack=zero(T), Tx=one(T), track=false,

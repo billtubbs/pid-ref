@@ -66,7 +66,7 @@ standard library, such as those for some microcontrollers.
 Where the standard library would normally be used, the code uses
 equivalent expressions. For example, saturation is written as plain
 comparisons that behave exactly like `std::max(std::min(u, umax), umin)`,
-including passing a NaN through.
+including passing a NaN through (see [NaN inputs](#nan-inputs)).
 
 To check that the sources still compile without the C++ standard
 library, run from the `tests` directory:
@@ -80,6 +80,16 @@ embedded project, copy the `.h` and `.cpp` files into the project folder.
 On 8-bit AVR boards (e.g. Arduino Uno R3), `double` is only 32 bits (the
 same as `float`), so results differ from the test data at about the 1e-7
 level. The code has not yet been tested on microcontroller hardware.
+
+### NaN Inputs
+
+The reference implementation does not specify how NaN inputs are handled.
+This implementation follows the reference pseudo-code as written: if an
+input that the output depends on is NaN, the output is NaN, and the
+controller's internal state may be corrupted. Call `reset()` before using
+the controller again after a NaN input. Check inputs before calling the
+controller, and check its output before sending it to an actuator. See
+the main [README](../README.md#nan-inputs) for details.
 
 ### API Reference
 

@@ -156,6 +156,24 @@ Current test cases include:
 | PI_switch_manual | PI | Tests auto/manual mode switching |
 | PI_switch_track | PI | Tests tracking mode for bumpless transfer |
 
+## NaN Tests
+
+The behaviour with NaN inputs is not covered by the CSV data, because the
+reference doesn't specify it (see [NaN Inputs](../README.md#nan-inputs)
+in the main README). Each language has the same unit tests for it:
+
+- A NaN in each input the output depends on (`r`, `y`, `uff`, `Tx`;
+  `utrack` in tracking mode; `uman` in manual mode) gives a NaN output,
+  for a PID and a P-only controller.
+- In manual mode, a NaN measurement doesn't affect the output (`uman`).
+- A NaN tracking signal is ignored when tracking is off.
+- A NaN measurement persists in later outputs (documents the current
+  behaviour; not part of the contract).
+- After `reset()`, the controller gives the same outputs as a new one.
+
+The tests are in `test_python_pid.py`, `test_julia_pid.jl` and
+`test_cpp_pid.cpp` (tagged `[nan]`).
+
 ## Python Tests
 
 Install the Python package and the development dependencies, from the

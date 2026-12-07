@@ -59,6 +59,11 @@ public:
      * @param auto_mode Automatic mode flag (default: true)
      * @param windup Windup status (default: NONE)
      * @return Control signal u
+     *
+     * NaN inputs are not handled: if an input that the output depends on
+     * is NaN, the output is NaN, and the internal state may be corrupted.
+     * Call reset() before using the controller again. See the NaN Inputs
+     * section of the README.
      */
     double operator()(
         double r,
