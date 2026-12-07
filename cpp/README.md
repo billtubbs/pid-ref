@@ -1,6 +1,6 @@
 ## C++ PID Controller Implementation
 
-C++ implementation of the standard PID controller based on the reference by Sundström et al. (2024)[[1]](#reference). This implementation is compatible with Arduino C++ and most standard C++ compilers.
+C++ implementation of the standard PID controller based on the reference by Sundström et al. (2024) [[1]](#reference). It compiles with standard C++11 compilers, and on Arduino boards whose toolchain includes the C++ standard library (see [Arduino Compatibility](#arduino-compatibility)).
 
 ### Features
 
@@ -8,7 +8,6 @@ C++ implementation of the standard PID controller based on the reference by Sund
 - **Measurement Filtering**: Second-order low-pass filter for derivative computation
 - **Adaptive Timing**: Handles real-time variations in sampling period
 - **Mode Switching**: Automatic/manual mode and tracking mode with bumpless transfer
-- **Arduino Compatible**: Uses standard C++ features compatible with Arduino
 
 ### Files
 
@@ -42,22 +41,35 @@ double u = controller(r, y, 0.0, 0.0, 0.0, Tx, false, true);
 
 **Standard C++:**
 ```bash
-g++ -std=c++11 -o pid_test \\
-    zoh_pid.cpp \\
-    anti_windup.cpp \\
-    measurement_filter.cpp \\
-    pid.cpp \\
+g++ -std=c++11 -o pid_test \
+    zoh_pid.cpp \
+    anti_windup.cpp \
+    measurement_filter.cpp \
+    pid.cpp \
     your_test.cpp
 ```
 
-**Arduino:**
-Simply include all `.h` and `.cpp` files in your Arduino sketch folder.
-
 ### Dependencies
 
-- Standard C++ library (`<cmath>`, `<algorithm>`, `<limits>`)
-- Compatible with C++11 and later
+- C++11 or later
+- The C++ standard library headers `<cmath>`, `<algorithm>` and `<limits>`
+  (for `std::max`, `std::min` and `std::numeric_limits`)
 - No external dependencies
+
+### Arduino Compatibility
+
+The code uses the C++ standard library, which not all Arduino toolchains
+provide. It has not yet been compiled or tested on any Arduino board.
+
+- **Should compile** on 32-bit boards whose toolchains include the C++
+  standard library, such as ESP32 and ARM-based boards. To use it, copy
+  all the `.h` and `.cpp` files into your sketch folder.
+- **Will not compile** on classic 8-bit AVR boards (Arduino Uno R3, Nano,
+  Mega), because the AVR toolchain does not include the C++ standard
+  library headers used here.
+- On AVR boards, `double` is 32 bits (the same as `float`), so results
+  would differ from the test data at about the 1e-7 level even if the code
+  compiled.
 
 ### API Reference
 

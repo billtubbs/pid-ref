@@ -189,7 +189,8 @@ same structure as the Python one and they are tested against the same I/O data
 in [tests](tests), so all three give the same outputs.
 
 - **C++** ([cpp](cpp)): Standard C++11 with no external
-  dependencies, compatible with Arduino. See the
+  dependencies. It should also compile on 32-bit Arduino boards, but not
+  on classic 8-bit AVR boards such as the Uno R3. See the
   [C++ README](cpp/README.md) for usage and
   [tests/CPP_SETUP.md](tests/CPP_SETUP.md) for running the tests.
 - **Julia** ([julia](julia)): A Julia package, `PIDRef`. See the
