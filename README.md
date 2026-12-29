@@ -367,19 +367,50 @@ NaN tests in [tests/test_python_pid.py](tests/test_python_pid.py).
   Dud = (-kd*dyf - ud_old)/Tx
   ```
 
-  `-kd*dyf` is already the absolute derivative term (`ud_old` is set to
-  it at the end of each update), so its increment should probably not be
-  divided by `Tx`. With a constant `Tx != 1`, the derivative contribution
-  to `u` settles at `-kd*dyf/Tx` instead of `-kd*dyf`: for example,
-  with `kd = 1`, `kp = 0` and `dyf` stepping from 0 to 1, `u` settles at
-  -0.5 with `Tx = 2` and -2.0 with `Tx = 0.5`, instead of -1.0. When
-  `Tx` varies, the error accumulates in `u`. Behaviour at the nominal
-  period (`Tx = 1`) is not affected.
+  This looks inconsistent with the rest of the reference:
+
+  - Eq. 2 sums the increments of the controller's parts:
+
+    ```math
+    u(t) = u(t - T_s) + \Delta u_p + \Delta u_i + \Delta u_d + \Delta u_{ff}
+    ```
+
+    For `u` to equal the sum of the parts, each increment must be the
+    change in its part since the last update. The paper gives no equation for
+    $\Delta u_d$, only line 33.
+  - The derivative part is $u_d = -k_d \dot{y}_f$ (`ud_old = -kd*dyf`,
+    line 50, with the derivative on the measurement of section 3.2), so
+    its increment is `-kd*dyf - ud_old`. The proportional increment
+    (line 30) is computed this way, without `Tx`.
+  - `dyf` is a state of the measurement filter, which is re-discretized
+    with the actual `Tx` (`zoh_Fy(TfTs, Tx)`). It is already the rate of
+    change per nominal sample period, so the derivative part needs no
+    further scaling by `Tx`. Only the integral increment should depend
+    on `Tx` directly (`ki*(r - yf)*Tx`, the rectangle approximation of
+    the integral over the actual period).
+
+  Fig. 1 of the paper also shows `Tx` as an input to the D block (as
+  well as to the filter and the I block, but not the P block), so the
+  division appears to be intended, not a typo on line 33. A D block
+  would need `Tx` if it computed the derivative by finite difference,
+  e.g. `-kd*(yf - yf_old)/Tx`; possibly an earlier design did this and
+  the division remained after switching to the filter state `dyf`. This
+  is a guess: the paper does not explain it.
+
+  With a constant `Tx != 1`, the derivative contribution to `u` settles
+  at `-kd*dyf/Tx` instead of `-kd*dyf`: for example, with `kd = 1`,
+  `kp = 0` and `dyf` stepping from 0 to 1, `u` settles at -0.5 with
+  `Tx = 2` and -2.0 with `Tx = 0.5`, instead of -1.0. When `Tx` varies,
+  the error accumulates in `u`. Behaviour at the nominal period
+  (`Tx = 1`) is not affected.
 
   To do: check whether the upstream repository
   ([copybit/pid](https://github.com/copybit/pid)) has fixed or discussed
-  this, and if not, raise it there. If it is a bug, fix it in the
-  Python, C++ and Julia implementations (Python
+  this, and if not, ask the authors there, e.g.: "Fig. 1 and line 33
+  divide the D increment by Tx. Since dyf comes from a filter
+  re-discretized for Tx, isn't the derivative term then scaled by 1/Tx?
+  With constant Tx = 2, it settles at -kd*dyf/2." If it is a bug, fix
+  it in the Python, C++ and Julia implementations (Python
   [pid.py](python/src/python_pid/pid.py), C++ [pid.cpp](cpp/pid.cpp),
   Julia [pid.jl](julia/src/pid.jl)) and regenerate the conformance test
   data, since the test case `PID_step_irregular_time` (a PID with
