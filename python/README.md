@@ -40,12 +40,13 @@ The package has no dependencies outside the Python standard library.
 from python_pid import PIDController
 
 # Create PI controller (no derivative)
-controller = PIDController(kp=0.5, ki=0.1, kd=0.0, TfTs=10.0,
-                           umin=-10.0, umax=10.0)
+controller = PIDController(
+    kp=0.5, ki=0.1, kd=0.0, TfTs=10.0, umin=-10.0, umax=10.0
+)
 
 # In control loop
-r = 1.0   # Setpoint
-y = 0.5   # Measurement
+r = 1.0  # Setpoint
+y = 0.5  # Measurement
 Tx = 1.0  # Normalized execution period
 
 u = controller(r, y, Tx=Tx, auto=True)
@@ -76,6 +77,7 @@ override the signal I/O methods to connect it to your system:
 ```python
 from python_pid import PIDRuntime
 
+
 class MyRuntime(PIDRuntime):
     def get_r(self):
         return read_setpoint()
@@ -85,6 +87,7 @@ class MyRuntime(PIDRuntime):
 
     def set_u(self, u):
         write_actuator(u)
+
 
 runtime = MyRuntime(controller, Ts=0.1)
 runtime.run()  # Runs until runtime.stop = True

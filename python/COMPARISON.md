@@ -75,8 +75,16 @@ from PID import PID  # copybit/PID.code/python/PID.py
 for name, kp, ki in [("P_step", 1.0, 0.0), ("PI_step", 1.0, 0.5)]:
     with open(f"tests/data/{name}.csv") as f:
         rows = list(csv.DictReader(f))
-    pid = PID(kp=kp, ki=ki, kd=0.0, Dt=1.0, Tf=10.0, Tt=math.inf,
-              minlim=-10.0, maxlim=10.0)
+    pid = PID(
+        kp=kp,
+        ki=ki,
+        kd=0.0,
+        Dt=1.0,
+        Tf=10.0,
+        Tt=math.inf,
+        minlim=-10.0,
+        maxlim=10.0,
+    )
     pid.init(0.0, 0.0, 0.0, 0.0)  # zero initial states, like the reference
     for row in rows[:6]:
         yf = pid.filter(float(row["y"]))

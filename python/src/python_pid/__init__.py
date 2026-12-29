@@ -19,15 +19,15 @@ from .run import PIDRuntime
 from .zoh_pid import zoh_Fy
 
 __all__ = [
-    "PIDController",
-    "discrete_gains",
-    "pid_update",
     "MeasurementFilter",
-    "filter_update",
-    "anti_windup",
-    "WindupMode",
-    "zoh_Fy",
+    "PIDController",
     "PIDRuntime",
+    "WindupMode",
+    "anti_windup",
+    "discrete_gains",
+    "filter_update",
+    "pid_update",
+    "zoh_Fy",
 ]
 
 __version__ = "0.1.0"

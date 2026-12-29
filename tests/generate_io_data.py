@@ -227,7 +227,6 @@ def generate_io_data_files(config, data_dir, length=10):
         ctrl_config = controllers[controller_name]
 
         # Load or generate input signals
-        t_values = inputs_spec.get("t")
         r_values = get_input_values(inputs_spec.get("r"), length, data_dir)
         y_values = get_input_values(
             inputs_spec.get("y", 0.0), length, data_dir

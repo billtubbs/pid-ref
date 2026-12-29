@@ -11,8 +11,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import numpy as np
-
 from python_pid import PIDController
+
 from tests.simulator import (
     create_first_order_system,
 )

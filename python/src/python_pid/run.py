@@ -95,7 +95,6 @@ class PIDRuntime:
         Args:
             u: Control signal to send
         """
-        pass
 
     def run(self):
         """Execute the PID control loop.

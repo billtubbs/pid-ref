@@ -157,8 +157,8 @@ def test_pid_controller_repr():
 NAN = float("nan")
 
 NAN_TEST_CONTROLLERS = {
-    "PID": dict(kp=1.0, ki=0.5, kd=0.1, umin=-10.0, umax=10.0),
-    "P": dict(kp=1.0, ki=0.0, kd=0.0, umin=-10.0, umax=10.0),
+    "PID": {"kp": 1.0, "ki": 0.5, "kd": 0.1, "umin": -10.0, "umax": 10.0},
+    "P": {"kp": 1.0, "ki": 0.0, "kd": 0.0, "umin": -10.0, "umax": 10.0},
 }
 
 # Inputs the output depends on, with the mode in which each is used
@@ -171,7 +171,14 @@ NAN_TEST_INPUTS = {
     "uman": {"auto": False},
 }
 
-NORMAL_INPUTS = dict(r=1.0, y=0.5, uff=0.0, uman=0.0, utrack=0.0, Tx=1.0)
+NORMAL_INPUTS = {
+    "r": 1.0,
+    "y": 0.5,
+    "uff": 0.0,
+    "uman": 0.0,
+    "utrack": 0.0,
+    "Tx": 1.0,
+}
 
 
 def run_normal_steps(controller, n=3):
@@ -221,7 +228,9 @@ def test_reset_after_nan(ctrl_name):
     run_normal_steps(controller)
     controller(r=1.0, y=NAN)
     controller.reset()
-    expected = run_normal_steps(PIDController(**NAN_TEST_CONTROLLERS[ctrl_name]))
+    expected = run_normal_steps(
+        PIDController(**NAN_TEST_CONTROLLERS[ctrl_name])
+    )
     assert run_normal_steps(controller, n=3) == expected
 
 
