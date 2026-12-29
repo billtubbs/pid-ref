@@ -99,7 +99,7 @@ from python_pid import PIDController, PIDRuntime
 
 # Initialize PI controller
 kp = 0.5      # Proportional gain
-ki = 0.1      # Integral gain (discrete-time)
+ki = 0.1      # Integral gain (per sample period, see Control Law)
 kd = 0.0      # No derivative (PI controller)
 TfTs = 10.0   # Filter time constant expressed as number of sample periods
 
@@ -142,6 +142,87 @@ Tx = 1.0  # Normalized execution period
 
 u = controller(r, y, Tx=Tx, auto=True)
 ```
+
+## Control Law
+
+The textbook PID controller in the parallel parametrization is
+(Sundström et al., 2024, Eq. 1)
+
+```math
+u(t) = K \left( e(t) + \frac{1}{T_i} \int_0^t e(\tau)\, d\tau + T_d \frac{de(t)}{dt} \right),
+```
+
+where $e = r - y$. The reference implementation uses the linear
+parametrization (Eq. 3)
+
+```math
+u(t) = k_p e(t) + k_i \int_0^t e(\tau)\, d\tau + k_d \frac{de(t)}{dt},
+```
+
+with $k_p = K$, $k_i = K / T_i$ and $k_d = K T_d$ (Eq. 4). The series
+form is not used: convert series-form tunings to the parallel form
+first.
+
+### What the implementation computes
+
+With the setpoint weight $b$ (section 3.3), the derivative on the
+measurement only (section 3.2) and the measurement filter (section 3.4),
+the continuous-time controller that the implementation approximates is
+
+```math
+u(t) = k_p \big( b\, r(t) - y_f(t) \big)
+     + k_i \int_0^t \big( r(\tau) - y_f(\tau) \big)\, d\tau
+     - k_d \frac{dy_f(t)}{dt},
+\qquad
+Y_f(s) = \frac{1}{(T_f s + 1)^2}\, Y(s).
+```
+
+Note that the filtered measurement $y_f$ is used in all three terms,
+not only the derivative term.
+
+### Gains are in units of the sample period
+
+Internally, time is scaled so that the nominal sample period is
+$T_s = 1$ (section 3.5). The gains `ki` and `kd` passed to the
+controller, and the filter time constant `TfTs`, are therefore in this
+scaled time, not in seconds (or whatever time unit $K$, $T_i$, $T_d$ and
+$T_f$ are in):
+
+| Parameter | From the parallel form | From the linear form (Eq. 3) |
+| --------- | ---------------------- | ---------------------------- |
+| `kp` | $K$ | $k_p$ |
+| `ki` | $K\, T_s / T_i$ | $k_i T_s$ |
+| `kd` | $K\, T_d / T_s$ | $k_d / T_s$ |
+| `TfTs` | $T_f / T_s$ | $T_f / T_s$ |
+
+This follows from the code: the integral increment is
+`ki * (r - yf) * Tx`, where `Tx` is the actual execution period divided
+by $T_s$, and `dyf` is the rate of change of $y_f$ per sample period.
+
+For example, a PI controller with $K = 0.5$, $T_i = 20$ s and
+$T_s = 0.1$ s has `kp = 0.5` and `ki = 0.5 * 0.1 / 20 = 0.0025`.
+
+In Python, `discrete_gains` does this conversion, and
+`PIDController.from_continuous` creates a controller from the
+continuous-time gains of the linear form (Eq. 3):
+
+```python
+from python_pid import PIDController
+
+K, Ti, Ts, Tf = 0.5, 20.0, 0.1, 0.2  # PI controller, times in seconds
+controller = PIDController.from_continuous(
+    kp=K, ki=K / Ti, kd=0.0, Ts=Ts, Tf=Tf, umin=-10.0, umax=10.0
+)
+```
+
+The linear form covers controllers without proportional action (pure
+integral control, `kp = 0`), which the parallel form cannot. Note that
+`ki = 0` selects P or PD control with the bias `u0`.
+
+Tuning rules usually assume no measurement filter. The filter adds lag
+to the loop (roughly a delay of $2 T_f$), so choose $T_f$ small compared
+with the closed-loop time constant, or include it in the process model
+used for tuning.
 
 ## Nomenclature
 
@@ -275,6 +356,34 @@ these implementations:
 
 The NaN behaviour is not covered by the CSV files. To check it, see the
 NaN tests in [tests/test_python_pid.py](tests/test_python_pid.py).
+
+## Known Issues
+
+- [ ] **TODO: Derivative increment divided by `Tx`.** In the reference
+  pseudo-code ([ref_txt/pid.txt](ref_txt/pid.txt), line 33) and in all
+  three implementations here, the derivative increment is
+
+  ```
+  Dud = (-kd*dyf - ud_old)/Tx
+  ```
+
+  `-kd*dyf` is already the absolute derivative term (`ud_old` is set to
+  it at the end of each update), so its increment should probably not be
+  divided by `Tx`. With a constant `Tx != 1`, the derivative contribution
+  to `u` settles at `-kd*dyf/Tx` instead of `-kd*dyf`: for example,
+  with `kd = 1`, `kp = 0` and `dyf` stepping from 0 to 1, `u` settles at
+  -0.5 with `Tx = 2` and -2.0 with `Tx = 0.5`, instead of -1.0. When
+  `Tx` varies, the error accumulates in `u`. Behaviour at the nominal
+  period (`Tx = 1`) is not affected.
+
+  To do: check whether the upstream repository
+  ([copybit/pid](https://github.com/copybit/pid)) has fixed or discussed
+  this, and if not, raise it there. If it is a bug, fix it in the
+  Python, C++ and Julia implementations (Python
+  [pid.py](python/src/python_pid/pid.py), C++ [pid.cpp](cpp/pid.cpp),
+  Julia [pid.jl](julia/src/pid.jl)) and regenerate the conformance test
+  data, since the test case `PID_step_irregular_time` (a PID with
+  irregular `Tx`) encodes the current behaviour.
 
 ## Reference
 

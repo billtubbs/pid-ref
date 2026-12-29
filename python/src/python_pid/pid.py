@@ -6,6 +6,7 @@ bumpless transfer behavior.
 """
 
 from .anti_windup import anti_windup
+from .conversion import discrete_gains
 from .measurement_filter import MeasurementFilter
 
 
@@ -154,6 +155,28 @@ class PIDController:
 
         # Measurement filter
         self.filter = MeasurementFilter(TfTs=TfTs)
+
+    @classmethod
+    def from_continuous(cls, kp, ki, kd, Ts, Tf, **kwargs):
+        """Create a controller from continuous-time PID gains.
+
+        The gains are those of the linear form
+        u = kp e + ki ∫ e dt + kd de/dt, in the time units of Ts and Tf.
+        They are converted to the controller's gains, which are per
+        nominal sample period, with discrete_gains.
+
+        Args:
+            kp: Proportional gain.
+            ki: Integral gain, in 1/time units (0 for P or PD control).
+            kd: Derivative gain, in time units.
+            Ts: Nominal sample period.
+            Tf: Measurement filter time constant (positive).
+            **kwargs: Other PIDController arguments (umin, umax, u0, b).
+
+        Returns:
+            PIDController
+        """
+        return cls(**discrete_gains(kp, ki, kd, Ts, Tf), **kwargs)
 
     def __call__(
         self,

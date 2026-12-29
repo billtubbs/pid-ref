@@ -22,6 +22,7 @@ tests/
 │   └── ...
 ├── test_python_pid.py           # Python: I/O data tests (pytest)
 ├── test_python_pid_control.py   # Python: closed-loop tests (pytest)
+├── test_python_conversion.py    # Python: continuous-time gain conversion
 ├── simulator.py                 # Python: plant simulators for closed-loop tests
 ├── test_cpp_pid.cpp             # C++: I/O data tests (Catch2)
 ├── Makefile                     # C++: build and run the tests

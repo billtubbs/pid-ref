@@ -15,6 +15,7 @@ the behaviour with NaN inputs and the conformance tests, see the
 - `src/python_pid/pid.py` - `PIDController` and the pure function `pid_update`
 - `src/python_pid/measurement_filter.py` - `MeasurementFilter` and the pure function `filter_update`
 - `src/python_pid/anti_windup.py` - Anti-windup logic (`anti_windup`, `WindupMode`)
+- `src/python_pid/conversion.py` - Conversion of continuous-time gains (`discrete_gains`)
 - `src/python_pid/zoh_pid.py` - Zero-order hold discretization (`zoh_Fy`)
 - `src/python_pid/run.py` - Real-time execution loop (`PIDRuntime`)
 - `COMPARISON.md` - Comparison with other Python PID implementations
@@ -52,6 +53,20 @@ u = controller(r, y, Tx=Tx, auto=True)
 # With anti-windup when the actuator is at its upper limit
 u = controller(r, y, Tx=Tx, windup="upper")
 ```
+
+The gains `ki` and `kd` and the filter time constant `TfTs` are per
+nominal sample period. To create a controller from continuous-time
+gains instead (here K = 0.5, Ti = 20 s, sample period 0.1 s and
+filter time constant 0.2 s):
+
+```python
+controller = PIDController.from_continuous(
+    kp=0.5, ki=0.5 / 20, kd=0.0, Ts=0.1, Tf=0.2, umin=-10.0, umax=10.0
+)
+```
+
+See the Control Law section of the
+[main README](https://github.com/billtubbs/pid-ref#control-law).
 
 ## Runtime Environment
 

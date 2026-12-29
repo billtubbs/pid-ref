@@ -12,6 +12,7 @@ Reference:
 """
 
 from .anti_windup import WindupMode, anti_windup
+from .conversion import discrete_gains
 from .measurement_filter import MeasurementFilter, filter_update
 from .pid import PIDController, pid_update
 from .run import PIDRuntime
@@ -19,6 +20,7 @@ from .zoh_pid import zoh_Fy
 
 __all__ = [
     "PIDController",
+    "discrete_gains",
     "pid_update",
     "MeasurementFilter",
     "filter_update",
